@@ -72,6 +72,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="box"><h3 id="ctitle">Countdown to 2027</h3><div class="count" id="count"></div></div>
     <div class="box"><h3 id="atitle">What your name brings in 2027</h3><ul class="acro" id="acro"></ul></div>
     <div class="box"><h3 id="jtitle">Your lucky jar 🫙</h3><p id="fortune" role="status">Tap to pull out a wish.</p><button id="jar">Pull a wish</button></div>
+    <button id="share">🔗 Copy card link</button><p id="shared" role="status"></p>
+    <input id="slink" readonly aria-label="Card link" hidden>
     <button id="boom">🎆 Fireworks</button><button class="alt" id="music">🎵 Play music</button><button class="alt" id="again">Make your own card</button>
     <p style="margin-top:8px">Tap anywhere for more sparkle</p>
   </div>
@@ -150,7 +152,7 @@ $('again').onclick=()=>{stop();history.replaceState(null,'','#make');route()};
 
 function show(d){cur=d;theme(d.style);$('maker').hidden=true;$('view').hidden=false;$('gate').hidden=false;$('card').hidden=true;$('gname').textContent=d.to;scrollTo(0,0)}
 $('open').onclick=()=>{const d=cur,r=R.find(x=>x[0]===d.rel),s=S[d.style],g=group(d.rel);
- $('gate').hidden=true;$('card').hidden=false;
+ $('gate').hidden=true;$('card').hidden=false;$('shared').textContent='';$('slink').hidden=true;
  $('icon').textContent=r[2];$('head').textContent=s.h;$('cname').textContent=d.to;
  let m=d.style==='funny'?(g==='work'?FUN.work:FUN.family):r[3];
  if(d.note)m+='\n\n“'+d.note+'”';
@@ -171,6 +173,9 @@ function tick(){let t=new Date(2027,0,1)-Date.now();const done=t<=0;$('ctitle').
  $('count').replaceChildren(...[['days',t/86400],['hrs',t/3600%24],['min',t/60%60],['sec',t%60]].map(([l,v])=>{const c=el('div');c.append(el('b',Math.floor(v)),el('span',l));return c}))}
 let last;
 $('jar').onclick=()=>{const list=J[group(cur.rel)].concat(J.any.slice(0,2));let x;do x=list[Math.random()*list.length|0];while(x===last);$('fortune').textContent=last=x;burst()};
+$('share').onclick=async()=>{const u=location.origin+'/api/card?c='+encode(cur);
+ try{await navigator.clipboard.writeText(u);$('shared').textContent='Link copied!'}
+ catch{$('slink').value=u;$('slink').hidden=false;$('slink').select();$('shared').textContent='Press and hold the link to copy it.'}};
 $('boom').onclick=()=>{for(let i=0;i<5;i++)setTimeout(burst,i*250)};
 
 // original little tune made with WebAudio
